@@ -10,11 +10,11 @@
 <br>
 
 **Developer tools that help you and your coding agent understand each other.**<br>
-Show your agent what you mean. Keep what it learns. Get back to building.
+Show your agent what you mean. Keep what it learns. Catch the notes that went stale.
 
 <br>
 
-[**🔍 ContextLens**](https://github.com/bstack-tools/ContextLens) &nbsp;·&nbsp; [**🔁 ALL**](https://github.com/bstack-tools/all-agent-learning-loop) &nbsp;·&nbsp; [**👋 Say hi**](https://github.com/Brendan-Lim)
+[**🔍 ContextLens**](https://github.com/bstack-tools/ContextLens) &nbsp;·&nbsp; [**🔁 ALL**](https://github.com/bstack-tools/all-agent-learning-loop) &nbsp;·&nbsp; [**🏁 Baton**](https://github.com/bstack-tools/baton) &nbsp;·&nbsp; [**👋 Say hi**](https://github.com/Brendan-Lim)
 
 <sub>Works alongside Claude Code, Codex and friends &nbsp;·&nbsp; Built in Singapore</sub>
 
@@ -26,12 +26,13 @@ Show your agent what you mean. Keep what it learns. Get back to building.
 
 I look after **bstack**, a little toolbox for people who build with coding agents. Every tool here started as an itch: that moment when you can *see* exactly what's wrong, but explaining it to your agent takes longer than fixing it yourself.
 
-So far there are two of us in the stack:
+So far there are three tools in the stack:
 
 | | Tool | It helps you… | Status |
 |:-:|---|---|---|
 | 🔍 | **[ContextLens](https://github.com/bstack-tools/ContextLens)** | show your agent the UI problem instead of describing it | [![Latest ContextLens release](https://img.shields.io/github/v/release/bstack-tools/ContextLens?style=flat-square&color=39FF88&label=out%20now)](https://github.com/bstack-tools/ContextLens/releases/latest) |
 | 🔁 | **[ALL](https://github.com/bstack-tools/all-agent-learning-loop)** | teach your agent how you like to work, one correction at a time | [![Latest ALL release](https://img.shields.io/github/v/release/bstack-tools/all-agent-learning-loop?style=flat-square&color=39FF88&label=out%20now)](https://github.com/bstack-tools/all-agent-learning-loop/releases/latest) |
+| 🏁 | **[Baton](https://github.com/bstack-tools/baton)** | catch the notes that went stale before your agent trusts them | [![Latest Baton release](https://img.shields.io/github/v/release/bstack-tools/baton?style=flat-square&color=39FF88&label=out%20now)](https://github.com/bstack-tools/baton/releases/latest) |
 
 <br>
 
@@ -109,6 +110,39 @@ brew install Brendan-Lim/tap/bstack-all
 <sub>Claude Code and Codex &nbsp;·&nbsp; macOS and Linux &nbsp;·&nbsp; Runs on your computer &nbsp;·&nbsp; MIT licensed</sub>
 
 **[Explore ALL →](https://github.com/bstack-tools/all-agent-learning-loop)** &nbsp; [Install](https://github.com/bstack-tools/all-agent-learning-loop#install) · [Releases](https://github.com/bstack-tools/all-agent-learning-loop/releases)
+
+<br>
+
+## 🏁 Baton: catch the handoff that went stale.
+
+<a href="https://github.com/bstack-tools/baton">
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/baton/main/docs/media/hero-mobile-dark.webp">
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/bstack-tools/baton/main/docs/media/hero-mobile-light.webp">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/baton/main/docs/media/hero-dark.webp">
+    <img src="https://raw.githubusercontent.com/bstack-tools/baton/main/docs/media/hero-light.webp" width="100%" alt="Baton. Catch the handoff that went stale. Dash, a winking relay baton, is passed from one runner to the next. He waves a flag that says stale and holds up a HANDOFF.md with each claim checked.">
+  </picture>
+</a>
+
+Your agent starts a new session by reading the notes the last one left. They say the work is on a branch that was merged and deleted last week, and it believes them. **Baton** checks `HANDOFF.md`, `AGENTS.md` and `CLAUDE.md` against git and GitHub, and points at the lines that are no longer true before your agent relies on them.
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/baton/main/docs/media/checked-mobile-dark.webp">
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/bstack-tools/baton/main/docs/media/checked-mobile-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/baton/main/docs/media/checked-dark.webp">
+  <img src="https://raw.githubusercontent.com/bstack-tools/baton/main/docs/media/checked-light.webp" width="100%" alt="Four claims in a handoff and what git says: the branch was merged and deleted, a file changed, a file was removed, and there is no lint script.">
+</picture>
+
+After one setup command, it runs by itself when a session starts and when your agent opens a handoff. It never edits your notes: your agent offers the fix, and you say yes.
+
+```sh
+brew install Brendan-Lim/tap/baton
+baton setup
+```
+
+<sub>Claude Code and Codex &nbsp;·&nbsp; macOS and Linux &nbsp;·&nbsp; Reads only &nbsp;·&nbsp; MIT licensed</sub>
+
+**[Explore Baton →](https://github.com/bstack-tools/baton)** &nbsp; [Install](https://github.com/bstack-tools/baton#install) · [Releases](https://github.com/bstack-tools/baton/releases)
 
 <br>
 
