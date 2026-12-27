@@ -1,7 +1,7 @@
 """Generate the bstack organization profile artwork.
 
 Original, self-contained SVG sources rendered to 2x PNGs with `rsvg-convert`.
-Palette: navy + neon green. Mascot: Stacky, a little block stack with a sprout.
+Palette: navy + neon green. ContextLens keeps its own blues. Mascot: Stacky, a little block stack with a sprout.
 The ContextLens character is reused from the ContextLens repository (MIT, including branding).
 
 Usage: python3 scripts/build_assets.py
@@ -14,6 +14,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'profile' / 'assets'
+LENS_WORDMARK = Path(__file__).resolve().parent / 'contextlens-wordmark.svg'  # ContextLens Brand/wordmark.svg (MIT)
 LENS_MASCOT = Path(__file__).resolve().parent / 'contextlens-mascot-peek.svg'  # ContextLens Brand/mascot-peek.svg (MIT)
 
 SANS = "Avenir Next,Avenir,Helvetica Neue,Arial,sans-serif"
@@ -24,6 +25,9 @@ OUTLINE = '#0A1A3F'
 NEON = '#39FF88'
 BLUSH = '#FF8FB1'
 
+# ContextLens has its own colours, from Brand/readme/render.swift in its repository
+LENS_INK, LENS_BLUE, LENS_SKY, LENS_RED = '#1E2A5A', '#4580DB', '#87BFFF', '#F55C66'
+
 
 def palette(dark):
     if dark:
@@ -33,6 +37,16 @@ def palette(dark):
     return dict(dark=False, bg1='#F4FFF9', bg2='#DCE7FF', ink=NAVY, muted='#4A5B85', eyebrow='#078A47',
                 card='#FFFFFF', card_op=.78, edge='#FFFFFF', edge_op=.95, shadow='#1B3A8A', shadow_op=.09,
                 ring='#FFFFFF', ring_op=.45, chip='#FFFFFF', chip_op=.85, chip_ink=NAVY, dot=NAVY, dot_op=.07)
+
+
+def lens_palette(dark):
+    if dark:
+        return dict(dark=True, bg1='#0E152E', bg2='#1F2E5E', ink='#F7FAFF', muted='#B8D1F5', accent=LENS_SKY, back='#0E152E',
+                    card='#FFFFFF', card_op=.06, edge='#FFFFFF', edge_op=.13, shadow='#000000', shadow_op=.22,
+                    ring='#8CC2FF', ring_op=.07, chip='#FFFFFF', chip_op=.06, chip_ink='#F7FAFF')
+    return dict(dark=False, bg1='#F6FBFF', bg2='#C9E0FF', ink=LENS_INK, muted='#4D638C', accent=LENS_BLUE, back='#F6FBFF',
+                card='#FFFFFF', card_op=.66, edge='#FFFFFF', edge_op=.9, shadow='#4A7AB8', shadow_op=.10,
+                ring='#FFFFFF', ring_op=.34, chip='#FFFFFF', chip_op=.66, chip_ink=LENS_INK)
 
 
 # ---------------------------------------------------------------- primitives
@@ -275,110 +289,108 @@ def pill_check(x, y, label, p, size=17):
     return g
 
 
+def lens_background(w, h, p, cx, cy, r):
+    body = (f'<defs><linearGradient id="bg" x1="0" y1=".2" x2="1" y2=".8"><stop offset="0" stop-color="{p["bg1"]}"/>'
+            f'<stop offset="1" stop-color="{p["bg2"]}"/></linearGradient></defs>') + rect(0, 0, w, h, 'url(#bg)', 0)
+    for k in (1, .74):
+        body += f'<circle cx="{cx}" cy="{cy}" r="{r * k:.0f}" fill="{p["ring"]}" fill-opacity="{p["ring_op"]}"/>'
+    return body
+
+
+def lens_wordmark(x, y, w, p):
+    inner = re.sub(r'^<svg[^>]*>|</svg>\s*$', '', LENS_WORDMARK.read_text().strip()).replace(LENS_INK, p['ink'])
+    return f'<svg x="{x}" y="{y}" width="{w}" height="{w * 77 / 500:.1f}" viewBox="-7 -8 500 77">{inner}</svg>'
+
+
 def contextlens(dark, mobile):
-    p = palette(dark)
-    eyebrow = 'CONTEXTLENS  ·  FOR YOUR MAC'
-    title = ['Give your agent eyes.']
+    p = lens_palette(dark)
     sub = 'Stop explaining your UI. Just show it.'
     tags = ['Native macOS', 'Local-first', 'Open source']
     if mobile:
-        w, h = 720, 860
-        body = background(w, h, p, 380, 640, 300)
-        body += text(44, 78, 'CONTEXTLENS · FOR YOUR MAC', 17, p['eyebrow'], 700, track=2.4)
-        lines = ['Give your', 'agent eyes.']
-        for i, line in enumerate(lines):
-            body += text(42, 160 + i * 66, line, 62, p['ink'], 800, track=-2)
-        body += text(44, 278, sub, 24, p['muted'], 500)
-        body += chips(44, 312, tags, p, 16, 9, 38, dot=False)
-        body += lens_art(200, 450, 290, p, mobile=True)
+        w, h = 720, 880
+        body = lens_background(w, h, p, 360, 620, 330) + lens_wordmark(42, 48, 250, p)
+        for i, line in enumerate(['Give your', 'agent eyes.']):
+            body += text(41, 180 + i * 72, line, 70, p['ink'], 700, track=-1.6)
+        body += text(44, 302, sub, 28, p['muted'], 500) + chips(44, 332, tags, p, 19, 10, 44, dot=False)
+        body += lens_art(215, 446, 290, p)
     else:
         w, h = 1280, 480
-        body = background(w, h, p, 1030, 235, 320)
-        body += text(76, 104, eyebrow, 16, p['eyebrow'], 700, track=2.6)
-        for i, line in enumerate(title):
-            body += text(72, 184 + i * 74, line, 68, p['ink'], 800, track=-2.2)
-        sy = 184 + (len(title) - 1) * 74 + 62
-        body += text(76, sy, sub, 26, p['muted'], 500)
-        body += chips(76, sy + 36, tags, p, 18, 12, 44, dot=True)
-        body += lens_art(900, 70, 280, p)
-    name = 'ContextLens. Give your agent eyes. Stop explaining your UI. Just show it.'
-    desc = 'The ContextLens character peeks over a window, with a neon selection box and the note CL-001: Align these buttons.'
-    return svg(w, h, body, name, desc)
+        body = lens_background(w, h, p, 1040, 236, 330) + lens_wordmark(74, 66, 270, p)
+        body += text(72, 214, 'Give your agent eyes.', 70, p['ink'], 700, track=-1.8)
+        body += text(75, 274, sub, 28, p['muted'], 500) + chips(74, 316, tags, p, 19, 12, 46, dot=False)
+        body += lens_art(900, 66, 280, p)
+    return svg(w, h, body, 'ContextLens. Give your agent eyes. Stop explaining your UI. Just show it.',
+               'The ContextLens character, a magnifying glass, peeks over a window. A box marks part of it, with the note CL-001: Align these buttons.')
 
 
-def lens_art(x, y, size, p, mobile=False):
-    m = size * .88  # mascot box
-    mx, my = x + size * .06, y + size * .06
-    g = tile(x, y, size, p, lens_mascot(mx, my, m))
-    # neon selection around the content lines in the character's window (peek coords 20..62, 73..90)
-    bx, by = mx + (19 - 10) / 80 * m, my + (73 - 16) / 80 * m
-    bw, bh = (64 - 19) / 80 * m, (90.5 - 73) / 80 * m
-    g += rect(bx, by, bw, bh, NEON, 10, f'fill-opacity=".18" stroke="{OUTLINE}" stroke-width="3" stroke-dasharray="9 7"')
-    g += f'<circle cx="{bx}" cy="{by}" r="15" fill="{NEON}" stroke="{OUTLINE}" stroke-width="3"/>'
-    g += text(bx, by + 6, '1', 17, OUTLINE, 700, ROUND, anchor='middle')
-    g += f'<path d="M{bx+bw-6} {by+bh-8} l16 36 5-14 14-5Z" fill="#FFFFFF" stroke="{OUTLINE}" stroke-width="3.5" stroke-linejoin="round"/>'
-    g += sparkle(x - 30, y + size * .3, 14, NEON)
-    g += sparkle(x + size + 26, y + size * .12, 10, p['ink'], .45)
-    g += sparkle(x + size + 22, y + size * .72, 13, NEON, .9)
-    g += sticker_note(x - (40 if mobile else 70), y + size + 22, 'CL-001', 'Align these buttons.', p)
-    return g
+def lens_art(x, y, size, p):
+    """The app icon, with a mark drawn on its little window and the note that goes with it."""
+    r, unit = size * .224, size / 100
+    g = '<defs><linearGradient id="tilefill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D3EBFF"/><stop offset="1" stop-color="#86BFFF"/></linearGradient></defs>'
+    g += rect(x, y + 12, size, size, '#0E152E' if p['dark'] else '#4A7AB8', r, f'opacity="{.4 if p["dark"] else .2}"')
+    g += rect(x, y, size, size, 'url(#tilefill)', r, 'stroke="#FFFFFF" stroke-opacity=".8" stroke-width="4"')
+    g += sparkle(x + 20 * unit, y + 22 * unit, 6 * unit, '#FFFFFF')
+    g += lens_mascot(x + 10 * unit, y + 16 * unit, 80 * unit)
+    bx, by, bw, bh = x + 19 * unit, y + 73 * unit, 45 * unit, 17 * unit
+    g += rect(bx, by, bw, bh, LENS_BLUE, 9, f'fill-opacity=".14" stroke="{LENS_BLUE}" stroke-width="4" stroke-dasharray="10 7" stroke-linecap="round"')
+    g += f'<circle cx="{bx}" cy="{by}" r="16" fill="{LENS_BLUE}" stroke="#FFFFFF" stroke-width="3"/>'
+    g += text(bx, by + 6.5, '1', 18, '#FFFFFF', 700, anchor='middle')
+    g += f'<path d="M{bx + bw - 6} {by + bh - 8} l16 36 5-14 14-5Z" fill="{LENS_INK}" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>'
+    tag, label, s, h = 'CL-001', 'Align these buttons.', 19, 52
+    tw = text_width(tag, s - 2, 700) + 22
+    w = tw + text_width(label, s, 600) + 44
+    nx, ny = x + size / 2 - w / 2, y + size + 28
+    g += rect(nx, ny + 6, w, h, '#0E152E' if p['dark'] else '#4A7AB8', 15, f'opacity="{.4 if p["dark"] else .18}"')
+    g += rect(nx, ny, w, h, '#FFFFFF', 15) + rect(nx + 11, ny + 11, tw, h - 22, LENS_BLUE, 8)
+    g += text(nx + 11 + tw / 2, ny + h / 2 + 6, tag, s - 2, '#FFFFFF', 700, anchor='middle')
+    return g + text(nx + 24 + tw, ny + h / 2 + 6.5, label, s, LENS_INK, 600)
 
 
-# ---------------------------------------------------------------- step strips
+# ---------------------------------------------------------------- ContextLens step strip
 
 def icon(name, cx, cy, p):
-    ink = p['ink']
-    sw = 6
+    ink, accent, back, sw = p['ink'], p['accent'], p['back'], 5
+    line = f'stroke="{ink}" stroke-width="{sw}"'
     g = ''
     if name == 'capture':
-        g += rect(cx - 62, cy - 44, 124, 88, 'none', 16, f'stroke="{ink}" stroke-width="{sw}"')
-        g += f'<path d="M{cx-62} {cy-20} H{cx+62}" stroke="{ink}" stroke-width="{sw}"/>'
+        g += rect(cx - 60, cy - 42, 120, 84, 'none', 13, line) + f'<path d="M{cx - 60} {cy - 18} H{cx + 60}" {line}/>'
         for i in range(3):
-            g += f'<circle cx="{cx-44+i*14}" cy="{cy-32}" r="4" fill="{ink}"/>'
-        g += f'<circle cx="{cx+58}" cy="{cy+40}" r="26" fill="{NEON}" fill-opacity=".25"/>'
-        g += f'<circle cx="{cx+58}" cy="{cy+40}" r="16" fill="{NEON}" stroke="{OUTLINE}" stroke-width="4"/>'
+            g += f'<circle cx="{cx - 43 + i * 14}" cy="{cy - 30}" r="4.4" fill="{ink}"/>'
+        g += f'<circle cx="{cx + 52}" cy="{cy + 36}" r="22" fill="{back}"/><circle cx="{cx + 52}" cy="{cy + 36}" r="16" fill="{LENS_RED}"/>'
     elif name == 'review':
-        for i, off in enumerate([24, 12, 0]):
-            fill = NEON if i == 2 else 'none'
-            g += rect(cx - 58 + off, cy - 44 - off + 12, 104, 76, fill, 14,
-                      f'stroke="{OUTLINE if i == 2 else ink}" stroke-width="{sw}" stroke-opacity="{1 if i == 2 else .45 + i*.2}"')
-        g += check(cx - 26, cy + 4, 40, OUTLINE, 7)
+        for i in (2, 1, 0):
+            g += rect(cx - 54 + i * 15, cy - 25 - i * 15, 94, 70, back, 12, line + f' stroke-opacity="{.45 if i else 1}"')
+        g += check(cx - 25, cy + 10, 36, accent, 6.5)
     elif name == 'markup':
-        g += rect(cx - 60, cy - 40, 120, 80, NEON, 14, 'fill-opacity=".14" stroke="%s" stroke-width="5" stroke-dasharray="12 9"' % NEON)
-        g += f'<circle cx="{cx-60}" cy="{cy-40}" r="18" fill="{NEON}" stroke="{OUTLINE}" stroke-width="4"/>'
-        g += text(cx - 60, cy - 32, '1', 22, OUTLINE, 700, ROUND, anchor='middle')
-        g += f'<path d="M{cx+40} {cy+22} l18 42 6-17 17-6Z" fill="{ink}" stroke="{OUTLINE if p["dark"] else "#FFFFFF"}" stroke-width="3" stroke-linejoin="round"/>'
+        g += rect(cx - 55, cy - 34, 110, 76, accent, 11, f'fill-opacity=".10" stroke="{accent}" stroke-width="{sw}" stroke-dasharray="12 9"')
+        g += f'<circle cx="{cx - 55}" cy="{cy - 34}" r="20" fill="{accent}"/>' + text(cx - 55, cy - 26, '1', 23, '#FFFFFF' if not p['dark'] else LENS_INK, 700, anchor='middle')
+        g += f'<path d="M{cx + 38} {cy + 24} l17 40 6-16 16-6Z" fill="{ink}"/>'
     elif name == 'handoff':
-        g += rect(cx - 64, cy - 50, 80, 100, 'none', 14, f'stroke="{ink}" stroke-width="{sw}"')
-        for i, w in enumerate([44, 44, 30]):
-            g += rect(cx - 48, cy - 26 + i * 18, w, 7, ink, 3.5, 'opacity=".55"')
-        g += f'<path d="M{cx+26} {cy} H{cx+70} M{cx+54} {cy-16} L{cx+72} {cy} L{cx+54} {cy+16}" stroke="{NEON}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+        g += rect(cx - 66, cy - 49, 76, 98, back, 11, line)
+        for i, w in enumerate([44, 34, 40]):
+            g += rect(cx - 50, cy - 25 + i * 19, w, 5, ink, 2.5, 'opacity=".5"')
+        g += f'<path d="M{cx + 26} {cy + 2} H{cx + 70} M{cx + 55} {cy - 14} L{cx + 72} {cy + 2} L{cx + 55} {cy + 18}" stroke="{accent}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
     return g
 
 
 def steps(dark, mobile):
-    p = palette(dark)
-    items = [('01', 'Capture', 'capture'), ('02', 'Review', 'review'), ('03', 'Mark Up', 'markup'), ('04', 'Hand Off', 'handoff')]
+    p = lens_palette(dark)
+    names = [('Capture', 'capture'), ('Review', 'review'), ('Mark Up', 'markup'), ('Hand Off', 'handoff')]
     if mobile:
-        w, h = 720, 700
-        cw, ch, gap = 312, 300, 24
-        positions = [(36, 36), (36 + cw + gap, 36), (36, 36 + ch + gap), (36 + cw + gap, 36 + ch + gap)]
+        w, h, cw, ch, gap = 720, 700, 312, 300, 24
+        spots = [(36 + i % 2 * (cw + gap), 36 + i // 2 * (ch + gap)) for i in range(4)]
     else:
-        w, h = 1280, 320
-        cw, ch = 266, 236
-        gap = (1280 - 4 * cw - 2 * 48) / 3
-        positions = [(48 + i * (cw + gap), 40) for i in range(4)]
-    body = background(w, h, p, w / 2, h * 1.6, max(w, h) * .5)
-    for i, ((num, label, ic), (x, y)) in enumerate(zip(items, positions)):
-        body += glass(x, y, cw, ch, p, 30)
-        body += text(x + 26, y + 46, num, 20, p['eyebrow'], 700, track=1.5)
-        body += icon(ic, x + cw / 2, y + ch * .45, p)
-        body += text(x + cw / 2, y + ch - 32, label, 36 if not mobile else 38, p['ink'], 800, anchor='middle', track=-.8)
+        w, h, cw, ch, gap = 1280, 320, 266, 236, 40
+        spots = [(48 + i * (cw + gap), 40) for i in range(4)]
+    body = lens_background(w, h, p, -9999, 0, 1)
+    for i, ((label, ic), (x, y)) in enumerate(zip(names, spots)):
+        body += glass(x, y, cw, ch, p, 30) + text(x + 26, y + 46, f'0{i + 1}', 20, p['muted'], 600, track=1)
+        body += icon(ic, x + cw / 2, y + ch * (.46 if mobile else .42), p)
+        body += text(x + cw / 2, y + ch - 30, label, 36 if not mobile else 40, p['ink'], 700, anchor='middle', track=-.6)
         if not mobile and i < 3:
-            cx = x + cw + gap / 2
-            body += f'<path d="M{cx-7} {y+ch/2-15} L{cx+8} {y+ch/2} L{cx-7} {y+ch/2+15}" stroke="{NEON}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
-    name = 'Capture, Review, Mark Up, Hand Off.'
-    return svg(w, h, body, name, 'Four steps: ' + name)
+            cx, cy = x + cw + gap / 2, y + ch / 2
+            body += f'<path d="M{cx - 6} {cy - 12} L{cx + 6} {cy} L{cx - 6} {cy + 12}" stroke="{p["muted"]}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+    return svg(w, h, body, 'Capture, Review, Mark Up, Hand Off.', 'Four steps: Capture, Review, Mark Up, Hand Off.')
 
 
 def footer():
