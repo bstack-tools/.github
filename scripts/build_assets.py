@@ -375,6 +375,44 @@ def all_hero(dark, mobile):
                'ALL turns corrections into lessons your coding agent keeps.')
 
 
+def kept_card(x, y, label, p, size=22, tilt=0):
+    """A kept lesson, as a small card."""
+    w, h = text_width(label, size, 600) + 92, 66
+    g = rect(x, y + 8, w, h, '#0A1A3F', 18, f'opacity="{.35 if p["dark"] else .10}"')
+    g += rect(x, y, w, h, '#FFFFFF', 18, f'stroke="{OUTLINE}" stroke-width="3.5"')
+    g += f'<circle cx="{x + 36}" cy="{y + h / 2}" r="16" fill="{NEON}" stroke="{OUTLINE}" stroke-width="3"/>' + check(x + 28, y + h / 2 + 1, 16, OUTLINE, 4)
+    g += text(x + 66, y + h / 2 + size * .36, label, size, OUTLINE, 600)
+    return f'<g transform="rotate({tilt} {x + w / 2} {y + h / 2})">{g}</g>'
+
+
+def habits(dark, mobile):
+    """Lessons add up to the way you like to work."""
+    p = palette(dark)
+    words, notes = ('Gets to know', 'how you work.'), ['Use pnpm, not npm', 'Reuse the Button component', 'New pages go in app/']
+    if mobile:
+        w, h = 720, 800
+        body = background(w, h, p, 480, 560, 300)
+        body += headline(44, 116, 74, p, mobile=True, words=words)
+        body += text(46, 252, 'Every lesson you keep makes', 26, p['muted'], 500)
+        body += text(46, 288, 'the next session smoother.', 26, p['muted'], 500)
+        body += loopy(432, 330, 1.12)
+        spots = [(44, 412, -2), (60, 536, 1.5), (92, 660, -1)]
+        size = 25
+    else:
+        w, h = 1280, 440
+        body = background(w, h, p, 1000, 220, 320)
+        body += headline(72, 166, 76, p, words=words)
+        body += text(78, 318, 'Every lesson you keep makes the next session smoother.', 25, p['muted'], 500)
+        body += loopy(1012, 104, 1.08)
+        spots = [(730, 72, -2.5), (664, 174, 1.5), (744, 290, -1.5)]
+        size = 20
+    for (x, y, tilt), note in zip(spots, notes):
+        body += kept_card(x, y, note, p, size, tilt)
+    body += sparkle(w - 60, 70 if not mobile else 330, 13, NEON) + sparkle(w - 40, h - 70, 9, NEON, .8)
+    return svg(w, h, body, 'Gets to know how you work.',
+               'Loopy next to three kept lessons: use pnpm, not npm; reuse the Button component; new pages go in app/.')
+
+
 def lens_art(x, y, size, p, mobile=False):
     m = size * .88  # mascot box
     mx, my = x + size * .06, y + size * .06
@@ -531,6 +569,7 @@ def build_all(repo):
             suffix = ('-mobile' if mobile else '') + ('-dark' if dark else '-light')
             jobs['hero' + suffix] = all_hero(dark, mobile)
             jobs['steps' + suffix] = steps('all', dark, mobile)
+            jobs['habits' + suffix] = habits(dark, mobile)
     with tempfile.TemporaryDirectory() as temp:
         for stem, source in jobs.items():
             vector, png = Path(temp) / (stem + '.svg'), Path(temp) / (stem + '.png')

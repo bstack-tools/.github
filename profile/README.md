@@ -31,7 +31,7 @@ So far there are two of us in the stack:
 | | Tool | It helps you… | Status |
 |:-:|---|---|---|
 | 🔍 | **[ContextLens](https://github.com/bstack-tools/ContextLens)** | show your agent the UI problem instead of describing it | [![Latest ContextLens release](https://img.shields.io/github/v/release/bstack-tools/ContextLens?style=flat-square&color=39FF88&label=out%20now)](https://github.com/bstack-tools/ContextLens/releases/latest) |
-| 🔁 | **[ALL](https://github.com/bstack-tools/all-agent-learning-loop)** | turn a correction into a lesson your agent keeps | [![Latest ALL release](https://img.shields.io/github/v/release/bstack-tools/all-agent-learning-loop?style=flat-square&color=39FF88&label=out%20now)](https://github.com/bstack-tools/all-agent-learning-loop/releases/latest) |
+| 🔁 | **[ALL](https://github.com/bstack-tools/all-agent-learning-loop)** | teach your agent how you like to work, one correction at a time | [![Latest ALL release](https://img.shields.io/github/v/release/bstack-tools/all-agent-learning-loop?style=flat-square&color=39FF88&label=out%20now)](https://github.com/bstack-tools/all-agent-learning-loop/releases/latest) |
 
 <br>
 
@@ -78,7 +78,7 @@ brew install --cask Brendan-Lim/tap/contextlens
   </picture>
 </a>
 
-You tell your agent it forgot the click handler. It puts it back. Next week, in a new session, it forgets again. **ALL (Agent Learning Loop)** notices the correction, has your own agent write down what went wrong and what keeps it fixed, and reminds it the next time it matters.
+You tell your agent it forgot the click handler. It puts it back. Next week, in a new session, it forgets again. **ALL (Agent Learning Loop)** notices the correction, has your own agent write down what went wrong and what keeps it fixed, and reminds it the next time it matters. **The more you use it, the better your agent knows how you like to work**, and the smoother each session gets.
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/.github/main/profile/assets/all-steps-mobile-dark.png">
