@@ -10,7 +10,7 @@
 <br>
 
 **Developer tools that help you and your coding agent understand each other.**<br>
-Show your agent what you mean. Turn corrections into checks. Get back to building.
+Show your agent what you mean. Keep what it learns. Get back to building.
 
 <br>
 
@@ -30,8 +30,8 @@ So far there are two of us in the stack:
 
 | | Tool | It helps you… | Status |
 |:-:|---|---|---|
-| 🔍 | **[ContextLens](https://github.com/bstack-tools/ContextLens)** | show your agent the UI problem instead of describing it | ![Public preview](https://img.shields.io/badge/public%20preview-39FF88?style=flat-square) |
-| 🔁 | **[ALL](https://github.com/bstack-tools/all-agent-learning-loop)** | turn a correction into a check you review and approve | ![In development](https://img.shields.io/badge/in%20development-0B1E4A?style=flat-square) |
+| 🔍 | **[ContextLens](https://github.com/bstack-tools/ContextLens)** | show your agent the UI problem instead of describing it | [![Latest ContextLens release](https://img.shields.io/github/v/release/bstack-tools/ContextLens?style=flat-square&color=39FF88&label=out%20now)](https://github.com/bstack-tools/ContextLens/releases/latest) |
+| 🔁 | **[ALL](https://github.com/bstack-tools/all-agent-learning-loop)** | turn a correction into a lesson your agent keeps | [![Latest ALL release](https://img.shields.io/github/v/release/bstack-tools/all-agent-learning-loop?style=flat-square&color=39FF88&label=out%20now)](https://github.com/bstack-tools/all-agent-learning-loop/releases/latest) |
 
 <br>
 
@@ -57,7 +57,11 @@ You spot it straight away: the button that's a few pixels off, the avatar that d
 
 **Capture** the window you're working on → **Review** the states it kept → **Mark Up** what should change → **Hand Off** a folder and a ready-made prompt to Claude Code, Codex or any agent that can read files.
 
-<sub>Native macOS &nbsp;·&nbsp; Local capture, no account &nbsp;·&nbsp; MIT licensed &nbsp;·&nbsp; Public preview</sub>
+```sh
+brew install --cask Brendan-Lim/tap/contextlens
+```
+
+<sub>Native macOS &nbsp;·&nbsp; Local capture, no account &nbsp;·&nbsp; MIT licensed</sub>
 
 **[Explore ContextLens →](https://github.com/bstack-tools/ContextLens)** &nbsp; [Download](https://github.com/bstack-tools/ContextLens/releases) · [Get started](https://github.com/bstack-tools/ContextLens#get-started)
 
@@ -70,24 +74,41 @@ You spot it straight away: the button that's a few pixels off, the avatar that d
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/.github/main/profile/assets/all-mobile-dark.png">
     <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/bstack-tools/.github/main/profile/assets/all-mobile-light.png">
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/.github/main/profile/assets/all-dark.png">
-    <img src="https://raw.githubusercontent.com/bstack-tools/.github/main/profile/assets/all-light.png" width="100%" alt="ALL, Agent Learning Loop. Make every correction count. In development. Loopy, a round smiling character, sits inside a neon learning loop next to a shield with a check mark.">
+    <img src="https://raw.githubusercontent.com/bstack-tools/.github/main/profile/assets/all-light.png" width="100%" alt="ALL, Agent Learning Loop. Make every correction count. Loopy, a round smiling character, sits inside a neon learning loop and holds a kept lesson.">
   </picture>
 </a>
 
-Fixing the same mistake twice gets old. **ALL (Agent Learning Loop)** is being built to turn significant coding-agent corrections into engineering safeguards for your project, so the next session starts smarter than this one did.
+You tell your agent it forgot the click handler. It puts it back. Next week, in a new session, it forgets again. **ALL (Agent Learning Loop)** notices the correction, has your own agent write down what went wrong and what keeps it fixed, and reminds it the next time it matters.
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/.github/main/profile/assets/all-steps-mobile-dark.png">
   <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/bstack-tools/.github/main/profile/assets/all-steps-mobile-light.png">
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/.github/main/profile/assets/all-steps-dark.png">
-  <img src="https://raw.githubusercontent.com/bstack-tools/.github/main/profile/assets/all-steps-light.png" width="100%" alt="Four steps: Correct, Review, Verify, Approve.">
+  <img src="https://raw.githubusercontent.com/bstack-tools/.github/main/profile/assets/all-steps-light.png" width="100%" alt="Four steps: Correct, Learn, Approve, Remind.">
 </picture>
 
-**Correct** your agent as usual → **Review** the evidence ALL captured → **Verify** the proposed check really catches it → **Approve** it, or don't. Nothing lands without your say-so.
+**Correct** your agent as usual → it **Learns** what went wrong and writes the lesson → you **Approve** it with one key → ALL **Reminds** your agent when a later prompt touches the same thing. Nothing is kept without your yes.
 
-<sub>Local capture &nbsp;·&nbsp; Evidence-backed review &nbsp;·&nbsp; Explicit approval &nbsp;·&nbsp; In development</sub>
+<a href="https://github.com/bstack-tools/all-agent-learning-loop">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce) and (max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/all-agent-learning-loop/main/docs/media/readme/still-mobile-dark.webp">
+    <source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="https://raw.githubusercontent.com/bstack-tools/all-agent-learning-loop/main/docs/media/readme/still-mobile-light.webp">
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/all-agent-learning-loop/main/docs/media/readme/still-dark.webp">
+    <source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/bstack-tools/all-agent-learning-loop/main/docs/media/readme/still-light.webp">
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/all-agent-learning-loop/main/docs/media/readme/demo-mobile-dark.svg">
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/bstack-tools/all-agent-learning-loop/main/docs/media/readme/demo-mobile-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/all-agent-learning-loop/main/docs/media/readme/demo-dark.svg">
+    <img src="https://raw.githubusercontent.com/bstack-tools/all-agent-learning-loop/main/docs/media/readme/demo-light.svg" width="100%" alt="A real run with Claude Code. You correct the agent, press y to keep the lesson, and in a new session ALL reminds it, so the click handler stays.">
+  </picture>
+</a>
 
-**[Follow ALL →](https://github.com/bstack-tools/all-agent-learning-loop)** &nbsp; <sub>⭐ Star or watch the repo to hear when it's ready.</sub>
+```sh
+brew install Brendan-Lim/tap/bstack-all
+```
+
+<sub>Claude Code and Codex &nbsp;·&nbsp; macOS and Linux &nbsp;·&nbsp; Runs on your computer &nbsp;·&nbsp; MIT licensed</sub>
+
+**[Explore ALL →](https://github.com/bstack-tools/all-agent-learning-loop)** &nbsp; [Install](https://github.com/bstack-tools/all-agent-learning-loop#install) · [Releases](https://github.com/bstack-tools/all-agent-learning-loop/releases)
 
 <br>
 
@@ -101,7 +122,7 @@ Screenshots, marks and evidence beat paragraphs. Your agent gets the real thing,
 </td>
 <td width="50%" valign="top">
 <b>🏠 Your machine, your call</b><br>
-Capture happens locally. You decide what gets handed off, and what gets approved.
+Capture happens locally. You decide what gets handed off, and which lessons are kept.
 </td>
 </tr>
 <tr>

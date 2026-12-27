@@ -4,7 +4,8 @@ Original, self-contained SVG sources rendered to 2x PNGs with `rsvg-convert`.
 Palette: navy + neon green. Mascot: Stacky, a little block stack with a sprout.
 The ContextLens character is reused from the ContextLens repository (MIT, including branding).
 
-Usage: python3 scripts/build_assets.py
+Usage: python3 scripts/build_assets.py                    the organization profile
+       python3 scripts/build_assets.py --all PATH_TO_ALL  the ALL repository's README artwork (needs cwebp)
 """
 from pathlib import Path
 from html import escape
@@ -12,6 +13,8 @@ import json
 import math
 import re
 import subprocess
+import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'profile' / 'assets'
@@ -163,7 +166,7 @@ def stacky(x, y, s, wave=False, sticker=False, wink=False):
 
 
 def loopy(x, y, s):
-    """Loopy, the ALL character: a round buddy inside a learning loop, with a safeguard badge. 220x220 box."""
+    """Loopy, the ALL character: a round buddy inside a learning loop, holding a kept lesson. 220x220 box."""
     o = OUTLINE
     g = '<ellipse cx="110" cy="206" rx="62" ry="7" fill="#0A1A3F" opacity=".14"/>'
     # orbit arrow
@@ -189,9 +192,11 @@ def loopy(x, y, s):
     g += f'<ellipse cx="126" cy="110" rx="6.5" ry="9" fill="{o}"/><circle cx="128.4" cy="106" r="2.5" fill="#fff"/>'
     g += f'<ellipse cx="80" cy="126" rx="8.5" ry="4.8" fill="{BLUSH}" opacity=".9"/><ellipse cx="140" cy="126" rx="8.5" ry="4.8" fill="{BLUSH}" opacity=".9"/>'
     g += f'<path d="M102 124 Q110 132 118 124" stroke="{o}" stroke-width="4.5" stroke-linecap="round" fill="none"/>'
-    # safeguard badge
-    g += f'<path d="M168 136 L196 146 V166 C196 184 182 194 168 200 C154 194 140 184 140 166 V146Z" fill="#2449B0" stroke="{o}" stroke-width="5.5" stroke-linejoin="round"/>'
-    g += check(156, 168, 24, NEON, 6)
+    # the lesson card
+    g += '<g transform="rotate(9 168 166)">'
+    g += rect(142, 132, 54, 66, '#2449B0', 10, f'stroke="{o}" stroke-width="5.5"')
+    g += rect(152, 144, 34, 6, '#A9C2FF', 3) + rect(152, 156, 24, 6, '#A9C2FF', 3)
+    g += check(156, 178, 24, NEON, 6) + '</g>'
     return f'<g transform="translate({x} {y}) scale({s})">{g}</g>'
 
 
@@ -271,11 +276,11 @@ def hero(dark, mobile):
                'Stacky, the bstack mascot, a smiling neon-green block stack with a sprout, waves hello. Small, friendly tools for building with coding agents.')
 
 
-def headline(x, y, size, p, mobile=False):
+def headline(x, y, size, p, mobile=False, words=('Less friction.', 'More building.')):
     lh = size * 1.06
-    g = text(x, y, 'Less friction.', size, p['ink'], 800, track=-2.5)
+    g = text(x, y, words[0], size, p['ink'], 800, track=-2.5)
     y2 = y + lh
-    label = 'More building.'
+    label = words[1]
     w = text_width(label, size, 800, -2.5)
     if p['dark']:
         g += rect(x - 6, y2 - size * .30, w + 16, size * .34, NEON, size * .17, 'opacity=".22"')
@@ -294,7 +299,7 @@ def hero_art(x, y, size, p, mobile=False):
     g += bubble(x + size * .70, y - 26, 'hi there!', 22, p, tail='left', neon=False)
     g += sticker_note(x - 120, y + size * .80, 'CL-001', 'Align these buttons.', p) if not mobile else ''
     if not mobile:
-        g += pill_check(x + size * .30, y + size + 30, 'Correction saved as a check', p)
+        g += pill_check(x + size * .30, y + size + 30, 'Correction kept as a lesson', p)
     else:
         g += sticker_note(x - 10, y + size + 26, 'CL-001', 'Align these buttons.', p)
     return g
@@ -313,14 +318,14 @@ def pill_check(x, y, label, p, size=17):
 def product(kind, dark, mobile):
     p = palette(dark)
     lens = kind == 'contextlens'
-    eyebrow = 'CONTEXTLENS  ·  PUBLIC PREVIEW' if lens else 'ALL  ·  AGENT LEARNING LOOP  ·  IN DEVELOPMENT'
+    eyebrow = 'CONTEXTLENS  ·  FOR YOUR MAC' if lens else 'ALL  ·  AGENT LEARNING LOOP'
     title = ['Give your agent eyes.'] if lens else ['Make every', 'correction count.']
-    sub = 'Stop explaining your UI. Just show it.' if lens else 'Turn agent mistakes into checks you approve.'
-    tags = ['Native macOS', 'Local-first', 'Open source'] if lens else ['Local capture', 'Evidence-backed', 'You approve']
+    sub = 'Stop explaining your UI. Just show it.' if lens else 'Turn corrections into lessons your agent keeps.'
+    tags = ['Native macOS', 'Local-first', 'Open source'] if lens else ['Claude Code + Codex', 'Local-first', 'You approve']
     if mobile:
         w, h = 720, 860
         body = background(w, h, p, 380, 640, 300)
-        body += text(44, 78, 'CONTEXTLENS · PUBLIC PREVIEW' if lens else 'ALL · IN DEVELOPMENT', 17, p['eyebrow'], 700, track=2.4)
+        body += text(44, 78, 'CONTEXTLENS · FOR YOUR MAC' if lens else 'ALL · AGENT LEARNING LOOP', 17, p['eyebrow'], 700, track=2.4)
         lines = ['Give your', 'agent eyes.'] if lens else ['Make every', 'correction count.']
         for i, line in enumerate(lines):
             body += text(42, 160 + i * 66, line, 62, p['ink'], 800, track=-2)
@@ -338,10 +343,36 @@ def product(kind, dark, mobile):
         body += chips(76, sy + 36, tags, p, 18, 12, 44, dot=True)
         body += lens_art(900, 70, 280, p) if lens else loop_art(890, 86, 290, p)
     name = 'ContextLens. Give your agent eyes. Stop explaining your UI. Just show it.' if lens else \
-        'ALL, Agent Learning Loop. Make every correction count. In development.'
+        'ALL, Agent Learning Loop. Make every correction count.'
     desc = 'The ContextLens character peeks over a window, with a neon selection box and the note CL-001: Align these buttons.' if lens else \
-        'Loopy, a round smiling character, sits inside a neon learning loop next to a shield with a check mark.'
+        'Loopy, a round smiling character, sits inside a neon learning loop and holds a kept lesson.'
     return svg(w, h, body, name, desc)
+
+
+def all_hero(dark, mobile):
+    """The top of ALL's own README."""
+    p = palette(dark)
+    words = ('Make every', 'correction count.')
+    if mobile:
+        w, h = 720, 900
+        body = background(w, h, p, 380, 670, 320)
+        body += text(46, 86, 'bstack ALL', 40, p['ink'], 700, ROUND, -0.5)
+        body += headline(44, 196, 72, p, mobile=True, words=words)
+        body += text(46, 330, 'Turns corrections into lessons', 26, p['muted'], 500)
+        body += text(46, 366, 'your coding agent keeps.', 26, p['muted'], 500)
+        body += chips(44, 400, ['Claude Code + Codex', 'Local-first'], p, 17, 10, 40)
+        body += loop_art(220, 480, 300, p, mobile=True)
+    else:
+        w, h = 1280, 560
+        body = background(w, h, p, 1030, 280, 360)
+        body += text(76, 110, 'bstack ALL', 40, p['ink'], 700, ROUND, -0.5)
+        body += headline(72, 232, 80, p, words=words)
+        body += text(78, 388, 'Turns corrections into lessons your coding agent keeps.', 27, p['muted'], 500)
+        body += chips(76, 432, ['Claude Code + Codex', 'Runs on your computer', 'You approve'], p)
+        body += loop_art(890, 92, 330, p, below=True)
+    return svg(w, h, body, 'bstack ALL. Make every correction count.',
+               'Loopy, a round smiling character, sits inside a neon learning loop and holds a kept lesson. '
+               'ALL turns corrections into lessons your coding agent keeps.')
 
 
 def lens_art(x, y, size, p, mobile=False):
@@ -362,17 +393,17 @@ def lens_art(x, y, size, p, mobile=False):
     return g
 
 
-def loop_art(x, y, size, p, mobile=False):
+def loop_art(x, y, size, p, mobile=False, below=False):
     g = loopy(x, y, size / 220)
     g += sparkle(x - 10, y + 20, 14, NEON)
     g += sparkle(x + size + 10, y + size * .45, 11, p['ink'], .45)
     g += sparkle(x + size * .2, y + size + 10, 9, NEON, .8)
     if mobile:
         g += bubble(x - 150, y + 6, 'oops, again?', 20, p, tail='right')
-        g += pill_check(x - 140, y + size + 24, 'Now it’s a check', p)
+        g += pill_check(x + 60, y + size + 24, 'Lesson kept', p)
     else:
         g += bubble(x - 180, y + 40, 'oops, again?', 20, p, tail='right')
-        g += pill_check(x - 210, y + size - 60, 'Now it’s a check', p)
+        g += pill_check(*((x + size * .26, y + size + 22) if below else (x - 170, y + size - 60)), 'Lesson kept', p)
     return g
 
 
@@ -410,21 +441,20 @@ def icon(name, cx, cy, p):
         g += rect(cx - 44, cy - 30, 60, 8, ink, 4, 'opacity=".5"')
         g += f'<path d="M{cx-48} {cy-26} L{cx+20} {cy-26}" stroke="#FF6B8B" stroke-width="5" stroke-linecap="round"/>'
         g += rect(cx - 44, cy - 6, 84, 10, NEON, 5)
-    elif name == 'inspect':
-        g += rect(cx - 62, cy - 50, 84, 100, 'none', 14, f'stroke="{ink}" stroke-width="{sw}" stroke-opacity=".6"')
-        for i in range(3):
-            g += rect(cx - 46, cy - 28 + i * 18, 50, 7, ink, 3.5, 'opacity=".4"')
-        g += f'<circle cx="{cx+18}" cy="{cy+2}" r="30" fill="{NEON}" fill-opacity=".25" stroke="{ink}" stroke-width="{sw}"/>'
-        g += f'<path d="M{cx+40} {cy+24} L{cx+64} {cy+48}" stroke="{ink}" stroke-width="11" stroke-linecap="round"/>'
-    elif name == 'verify':
-        g += rect(cx - 66, cy - 46, 132, 92, '#0A1A3F' if not p['dark'] else '#0A1A3F', 14, f'stroke="{ink}" stroke-width="{sw if not p["dark"] else 3}"')
-        g += text(cx - 50, cy - 10, '>', 24, NEON, 700, 'Menlo,monospace')
-        g += rect(cx - 30, cy - 22, 60, 8, '#7FA4FF', 4)
-        g += f'<circle cx="{cx-40}" cy="{cy+20}" r="11" fill="{NEON}"/>' + check(cx - 46, cy + 21, 12, OUTLINE, 3)
-        g += text(cx - 22, cy + 28, 'pass', 22, NEON, 700, 'Menlo,monospace')
+    elif name == 'learn':
+        g += rect(cx - 50, cy - 54, 96, 108, 'none', 14, f'stroke="{ink}" stroke-width="{sw}"')
+        g += f'<path d="M{cx-28} {cy-54} V{cy+54}" stroke="{ink}" stroke-width="{sw}"/>'
+        for i, w in enumerate([48, 48, 30]):
+            g += rect(cx - 14, cy - 30 + i * 19, w, 8, NEON if i == 0 else ink, 4, '' if i == 0 else 'opacity=".45"')
+        g += f'<path d="M{cx+62} {cy+4} l-36 40 -5 17 17 -5 36 -40Z" fill="{NEON}" stroke="{OUTLINE}" stroke-width="5" stroke-linejoin="round"/>'
     elif name == 'approve':
-        g += f'<path d="M{cx} {cy-56} L{cx+52} {cy-38} V{cy+2} C{cx+52} {cy+34} {cx+26} {cy+52} {cx} {cy+62} C{cx-26} {cy+52} {cx-52} {cy+34} {cx-52} {cy+2} V{cy-38}Z" fill="{NEON}" stroke="{OUTLINE}" stroke-width="6" stroke-linejoin="round"/>'
-        g += check(cx - 22, cy + 2, 44, OUTLINE, 8)
+        g += rect(cx - 50, cy - 44, 100, 100, OUTLINE, 24)
+        g += rect(cx - 50, cy - 54, 100, 94, NEON, 24, f'stroke="{OUTLINE}" stroke-width="6"')
+        g += text(cx, cy + 12, 'y', 62, OUTLINE, 700, ROUND, anchor='middle')
+    elif name == 'remind':
+        g += f'<path d="M{cx-52} {cy+30} C{cx-36} {cy+14} {cx-38} {cy-4} {cx-36} {cy-18} C{cx-33} {cy-42} {cx-16} {cy-52} {cx} {cy-52} C{cx+16} {cy-52} {cx+33} {cy-42} {cx+36} {cy-18} C{cx+38} {cy-4} {cx+36} {cy+14} {cx+52} {cy+30}Z" fill="{NEON}" fill-opacity=".22" stroke="{ink}" stroke-width="{sw}" stroke-linejoin="round"/>'
+        g += f'<path d="M{cx-14} {cy+44} a14 12 0 0 0 28 0" fill="none" stroke="{ink}" stroke-width="{sw}" stroke-linecap="round"/>'
+        g += f'<circle cx="{cx+36}" cy="{cy-36}" r="19" fill="{NEON}" stroke="{OUTLINE}" stroke-width="5"/>' + check(cx + 27, cy - 35, 18, OUTLINE, 4.5)
     return g
 
 
@@ -432,7 +462,7 @@ def steps(kind, dark, mobile):
     p = palette(dark)
     items = [('01', 'Capture', 'capture'), ('02', 'Review', 'review'), ('03', 'Mark Up', 'markup'), ('04', 'Hand Off', 'handoff')] \
         if kind == 'contextlens' else \
-        [('01', 'Correct', 'correct'), ('02', 'Review', 'inspect'), ('03', 'Verify', 'verify'), ('04', 'Approve', 'approve')]
+        [('01', 'Correct', 'correct'), ('02', 'Learn', 'learn'), ('03', 'Approve', 'approve'), ('04', 'Remind', 'remind')]
     if mobile:
         w, h = 720, 700
         cw, ch, gap = 312, 300, 24
@@ -451,7 +481,7 @@ def steps(kind, dark, mobile):
         if not mobile and i < 3:
             cx = x + cw + gap / 2
             body += f'<path d="M{cx-7} {y+ch/2-15} L{cx+8} {y+ch/2} L{cx-7} {y+ch/2+15}" stroke="{NEON}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
-    name = 'Capture, Review, Mark Up, Hand Off.' if kind == 'contextlens' else 'Correct, Review, Verify, Approve.'
+    name = 'Capture, Review, Mark Up, Hand Off.' if kind == 'contextlens' else 'Correct, Learn, Approve, Remind.'
     return svg(w, h, body, name, 'Four steps: ' + name)
 
 
@@ -486,5 +516,29 @@ def build():
     print(f'Generated {len(jobs)} SVG sources and PNGs in {OUT}')
 
 
+def loopy_small():
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="260" height="240" viewBox="0 0 260 240" role="img" aria-label="Loopy">'
+            f'{loopy(20, 10, 1)}{sparkle(20, 50, 11, NEON)}{sparkle(244, 104, 9, NEON, .9)}</svg>')
+
+
+def build_all(repo):
+    """WebP artwork for the ALL repository, which shows it from its own docs/media/readme."""
+    out = Path(repo) / 'docs' / 'media' / 'readme'
+    out.mkdir(parents=True, exist_ok=True)
+    jobs = {'loopy': loopy_small()}
+    for mobile in (False, True):
+        for dark in (False, True):
+            suffix = ('-mobile' if mobile else '') + ('-dark' if dark else '-light')
+            jobs['hero' + suffix] = all_hero(dark, mobile)
+            jobs['steps' + suffix] = steps('all', dark, mobile)
+    with tempfile.TemporaryDirectory() as temp:
+        for stem, source in jobs.items():
+            vector, png = Path(temp) / (stem + '.svg'), Path(temp) / (stem + '.png')
+            vector.write_text(source)
+            subprocess.run(['rsvg-convert', '-z', '2', str(vector), '-o', str(png)], check=True)
+            subprocess.run(['cwebp', '-quiet', '-q', '92', '-alpha_q', '100', str(png), '-o', str(out / (stem + '.webp'))], check=True)
+    print(f'Generated {len(jobs)} images in {out}')
+
+
 if __name__ == '__main__':
-    build()
+    build_all(sys.argv[2]) if sys.argv[1:2] == ['--all'] else build()
