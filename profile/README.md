@@ -14,7 +14,7 @@ Show your agent what you mean. Keep what it learns. Catch the notes that went st
 
 <br>
 
-[**🔍 ContextLens**](https://github.com/bstack-tools/ContextLens) &nbsp;·&nbsp; [**🔁 ALL**](https://github.com/bstack-tools/all-agent-learning-loop) &nbsp;·&nbsp; [**🏁 Baton**](https://github.com/bstack-tools/baton) &nbsp;·&nbsp; [**👋 Say hi**](https://github.com/Brendan-Lim)
+[**🔍 ContextLens**](https://github.com/bstack-tools/ContextLens) &nbsp;·&nbsp; [**🐘 ALL**](https://github.com/bstack-tools/all-agent-learning-loop) &nbsp;·&nbsp; [**🏁 Baton**](https://github.com/bstack-tools/baton) &nbsp;·&nbsp; [**👋 Say hi**](https://github.com/Brendan-Lim)
 
 <sub>Works alongside Claude Code, Codex and friends &nbsp;·&nbsp; Built in Singapore</sub>
 
@@ -31,7 +31,7 @@ So far there are three tools in the stack:
 | | Tool | It helps you… | Status |
 |:-:|---|---|---|
 | 🔍 | **[ContextLens](https://github.com/bstack-tools/ContextLens)** | show your agent the UI problem instead of describing it | [![Latest ContextLens release](https://img.shields.io/github/v/release/bstack-tools/ContextLens?style=flat-square&color=39FF88&label=out%20now)](https://github.com/bstack-tools/ContextLens/releases/latest) |
-| 🔁 | **[ALL](https://github.com/bstack-tools/all-agent-learning-loop)** | teach your agent how you like to work, one correction at a time | [![Latest ALL release](https://img.shields.io/github/v/release/bstack-tools/all-agent-learning-loop?style=flat-square&color=39FF88&label=out%20now)](https://github.com/bstack-tools/all-agent-learning-loop/releases/latest) |
+| 🐘 | **[Agent Learning Loop (ALL)](https://github.com/bstack-tools/all-agent-learning-loop)** | teach your agent how you like to work, one correction at a time | [![Latest ALL release](https://img.shields.io/github/v/release/bstack-tools/all-agent-learning-loop?style=flat-square&color=39FF88&label=out%20now)](https://github.com/bstack-tools/all-agent-learning-loop/releases/latest) |
 | 🏁 | **[Baton](https://github.com/bstack-tools/baton)** | catch the notes that went stale before your agent trusts them | [![Latest Baton release](https://img.shields.io/github/v/release/bstack-tools/baton?style=flat-square&color=39FF88&label=out%20now)](https://github.com/bstack-tools/baton/releases/latest) |
 
 <br>
@@ -68,24 +68,24 @@ brew install --cask Brendan-Lim/tap/contextlens
 
 <br>
 
-## 🔁 ALL: make every correction count.
+## 🐘 Agent Learning Loop (ALL): make every correction count.
 
 <a href="https://github.com/bstack-tools/all-agent-learning-loop">
   <picture>
-    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/.github/main/profile/assets/all-mobile-dark.png">
-    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/bstack-tools/.github/main/profile/assets/all-mobile-light.png">
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/.github/main/profile/assets/all-dark.png">
-    <img src="https://raw.githubusercontent.com/bstack-tools/.github/main/profile/assets/all-light.png" width="100%" alt="ALL, Agent Learning Loop. Make every correction count. Loopy, a round smiling character, sits inside a neon learning loop and holds a kept lesson.">
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/all-agent-learning-loop/main/docs/media/readme/hero-mobile-dark.webp">
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/bstack-tools/all-agent-learning-loop/main/docs/media/readme/hero-mobile-light.webp">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/all-agent-learning-loop/main/docs/media/readme/hero-dark.webp">
+    <img src="https://raw.githubusercontent.com/bstack-tools/all-agent-learning-loop/main/docs/media/readme/hero-light.webp" width="100%" alt="Agent Learning Loop (ALL). Make every correction count. A smug clay elephant with a knot in its trunk, next to the lesson it kept: keep the click handler.">
   </picture>
 </a>
 
-You tell your agent it forgot the click handler. It puts it back. Next week, in a new session, it forgets again. **ALL (Agent Learning Loop)** notices the correction, has your own agent write down what went wrong and what keeps it fixed, and reminds it the next time it matters. **The more you use it, the better your agent knows how you like to work**, and the smoother each session gets.
+You tell your agent it forgot the click handler. It puts it back. Next week, in a new session, it forgets again. **Agent Learning Loop (ALL)** notices the correction, has your own agent write down what went wrong and what keeps it fixed, and reminds it the next time it matters. **The more you use it, the better your agent knows how you like to work**, and the smoother each session gets.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/.github/main/profile/assets/all-steps-mobile-dark.png">
-  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/bstack-tools/.github/main/profile/assets/all-steps-mobile-light.png">
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/.github/main/profile/assets/all-steps-dark.png">
-  <img src="https://raw.githubusercontent.com/bstack-tools/.github/main/profile/assets/all-steps-light.png" width="100%" alt="Four steps: Correct, Learn, Approve, Remind.">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/all-agent-learning-loop/main/docs/media/readme/steps-mobile-dark.webp">
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/bstack-tools/all-agent-learning-loop/main/docs/media/readme/steps-mobile-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bstack-tools/all-agent-learning-loop/main/docs/media/readme/steps-dark.webp">
+  <img src="https://raw.githubusercontent.com/bstack-tools/all-agent-learning-loop/main/docs/media/readme/steps-light.webp" width="100%" alt="Four steps, acted out by the elephant: Correct, Learn, Approve, Remind.">
 </picture>
 
 **Correct** your agent as usual → it **Learns** what went wrong and writes the lesson → you **Approve** it with one key → ALL **Reminds** your agent when a later prompt touches the same thing. Nothing is kept without your yes.
